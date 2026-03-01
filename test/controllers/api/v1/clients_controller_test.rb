@@ -52,6 +52,22 @@ class Api::V1::ClientsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     json = JSON.parse(response.body)
     assert_equal "fail", json["status"]
+    assert_equal "Impossible de créer le client", json["error"]["message"]
+    assert_includes json["error"]["errors"], "Le nom est obligatoire"
+  end
+
+  test "create fails with duplicate phone number in same establishment" do
+    assert_no_difference("Client.count") do
+      post api_v1_clients_url, params: {
+        client: { name: "Duplicated Phone", phone_number: clients(:regular_client).phone_number }
+      }, as: :json
+    end
+
+    assert_response :unprocessable_entity
+    json = JSON.parse(response.body)
+    assert_equal "fail", json["status"]
+    assert_equal "Ce numéro de téléphone existe déjà dans cet établissement", json["error"]["message"]
+    assert_includes json["error"]["errors"], "Ce numéro de téléphone existe déjà dans cet établissement"
   end
 
   test "update updates a client" do
