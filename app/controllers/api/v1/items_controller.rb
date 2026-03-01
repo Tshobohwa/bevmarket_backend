@@ -1,7 +1,7 @@
 class Api::V1::ItemsController < ApplicationController
   before_action :set_item, only: [:destroy, :update, :show]
   def index
-    @items = Item.where(establishment_id: :current_user[:current_establishment_id])
+    @items = Item.where(establishment_id: current_user.current_establishment_id)
 
     render json: {status:'success', data: {items: @items}}
   end

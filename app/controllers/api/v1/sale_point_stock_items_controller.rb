@@ -26,6 +26,7 @@ class Api::V1::SalePointStockItemsController < ApplicationController
 
     unless @sale_point
       render json: {status: "fail", error: {message: "Sale point not found in your establishment"}}, status: :not_found
+      return
     end
   end
 
