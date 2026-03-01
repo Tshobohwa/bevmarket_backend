@@ -1,7 +1,7 @@
 class Api::V1::ItemsController < ApplicationController
   before_action :set_item, only: [:destroy, :update, :show]
   def index
-    @items = Item.where(establishment_id: :current_user[:current_establishment_id])
+    @items = Item.where(establishment_id: current_user.current_establishment_id)
 
     render json: {status:'success', data: {items: @items}}
   end
@@ -18,7 +18,7 @@ class Api::V1::ItemsController < ApplicationController
       StockMovement.create(stock_item_id: @stock_item[:id], quantity: stock_item_params[:quantity], unit_price: stock_item_params[:last_unit_buy_price], movement_type: "purchase", establishment_id: current_user.current_establishment_id)
       render json: {status: 'success', data: {item: @item, stock_item: @stock_item.as_json(include: :item)}}, status: :created
     else
-      render json: {status: 'fail', error: {message: "Couldn't create item", error: @item.errors}}, status: :unprocessable_entity
+      render json: {status: 'fail', error: {message: "Impossible de créer l'article", error: @item.errors}}, status: :unprocessable_entity
     end
   end
 
@@ -26,7 +26,7 @@ class Api::V1::ItemsController < ApplicationController
     if @item.update(item_params)
       render json: {status: 'success', data: {item: @item}}
     else
-      render json: {status: 'fail', error: {message: "Couldn't update item", errors: @item.errors}}, status: :unprocessable_entity
+      render json: {status: 'fail', error: {message: "Impossible de mettre à jour l'article", errors: @item.errors}}, status: :unprocessable_entity
     end
   end
 
@@ -39,7 +39,7 @@ class Api::V1::ItemsController < ApplicationController
   def set_item
     @item = Item.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: {status:'fail', error: {message: 'Item not found'}}, status: :not_found
+    render json: {status:'fail', error: {message: 'Article introuvable'}}, status: :not_found
   end
 
   def item_params

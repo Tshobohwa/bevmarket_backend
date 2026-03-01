@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2025_02_02_105748) do
+ActiveRecord::Schema[7.1].define(version: 2026_03_01_194000) do
 
   create_table "clients", force: :cascade do |t|
     t.string "name"
@@ -19,7 +19,7 @@ ActiveRecord::Schema[7.1].define(version: 2025_02_02_105748) do
     t.float "credit", default: 0.0, null: false
     t.integer "establishment_id"
     t.index ["establishment_id"], name: "index_clients_on_establishment_id"
-    t.index ["phone_number"], name: "index_clients_on_phone_number", unique: true
+    t.index ["establishment_id", "phone_number"], name: "index_clients_on_establishment_id_and_phone_number", unique: true
   end
 
   create_table "employees", force: :cascade do |t|

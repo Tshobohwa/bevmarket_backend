@@ -76,7 +76,7 @@ class Api::V1::SalesControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     json = JSON.parse(response.body)
     assert_equal "fail", json["status"]
-    assert_match(/not enough/i, json["error"]["message"])
+    assert_match(/stock insuffisant/i, json["error"]["message"])
   end
 
   test "create updates client credit" do

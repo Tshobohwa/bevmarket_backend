@@ -9,28 +9,50 @@ class Api::V1::SalesController < ApplicationController
     if valid_date?(params[:from]) && valid_date?(params[:to])
       from_date = Date.parse(params[:from])
       to_date = Date.parse(params[:to])
-      @sales = @sales.where(created_at: from_date.beginning_of_day..to_date.end_of_day, establishment_id: current_user.current_establishment_id) if @current_employee["role"] == "admin"
-      @sales = @sales.where(created_at: from_date.beginning_of_day..to_date.end_of_day, establishment_id: current_user.current_establishment_id, sale_point_id: @current_employee["sale_point_id"]) if @current_employee["role"] == "employee"
+      
+      if @current_employee["role"] == "admin"
+        @sales = @sales.where(created_at: from_date.beginning_of_day..to_date.end_of_day, establishment_id: current_user.current_establishment_id)
+      elsif @current_employee["role"] == "employee"
+        @sales = @sales.where(created_at: from_date.beginning_of_day..to_date.end_of_day, establishment_id: current_user.current_establishment_id, sale_point_id: @current_employee["sale_point_id"])
+      end
+      
+      render json: {
+        status: "success",
+        data: {
+          sales: @sales.as_json(include: {
+            client: {},
+            user: {},
+            sale_items: { include: {stock_item: {include: :item}} }
+          })
+        }
+      }
+      return
+    # Filter by single date if date parameter is present
     elsif valid_date?(params[:date])
       current_date = Date.parse(params[:date])
-      @sales = @sales.where(created_at: current_date.beginning_of_day..current_date.end_of_day, establishment_id: current_user.current_establishment_id) if @current_employee["role"] == "admin"
-      @sales = @sales.where(created_at: current_date.beginning_of_day..current_date.end_of_day, establishment_id: current_user.current_establishment_id, sale_point_id: @current_employee["sale_point_id"]) if @current_employee["role"] == "employee"
+      
+      if @current_employee["role"] == "admin"
+        @sales = @sales.where(created_at: current_date.beginning_of_day..current_date.end_of_day, establishment_id: current_user.current_establishment_id)
+      elsif @current_employee["role"] == "employee"
+        @sales = @sales.where(created_at: current_date.beginning_of_day..current_date.end_of_day, establishment_id: current_user.current_establishment_id, sale_point_id: @current_employee["sale_point_id"])
+      end
+      
+      render json: {
+        status: "success",
+        data: {
+          sales: @sales.as_json(include: {
+            client: {},
+            user: {},
+            sale_items: { include: {stock_item: {include: :item}} }
+          })
+        }
+      }
+      return
     else
-      render json: {status:"success", data: {sales: []}}
+      # No valid date parameters provided
+      render json: {status: "success", data: {sales: []}}
       return
     end
-
-    # Render sales with the same structure as the create action
-    render json: {
-      status: "success",
-      data: {
-        sales: @sales.as_json(include: {
-          client: {},
-          user: {},
-          sale_items: { include: {stock_item: {include: :item}} }
-        })
-      }
-    }
   end
 
   # GET api/v1/sales/:id
@@ -40,7 +62,7 @@ class Api::V1::SalesController < ApplicationController
     render json: {status: "success", data: {sale: @sale.as_json(include: {client: {}, user: {}, sale_items: {include: :stock_item}})}}
 
   rescue ActiveRecord::RecordNotFound
-    render json: {status: "fail", error: {message: "Sale not found"}}, status: :not_found
+    render json: {status: "fail", error: {message: "Vente introuvable"}}, status: :not_found
   end
 
   # POST api/v1/sales
@@ -52,7 +74,7 @@ class Api::V1::SalesController < ApplicationController
     sale_items.each do |sale_item|
       stock_item = StockItem.find(sale_item[:stock_item_id])
       if stock_item[:quantity] < sale_item[:quantity]
-        render json: { status: "fail", error: {message: "Not enough items in stock", stock_item: stock_item}}, status: :unprocessable_entity
+        render json: { status: "fail", error: {message: "Stock insuffisant pour cet article", stock_item: stock_item}}, status: :unprocessable_entity
         return
       end
     end
@@ -96,7 +118,7 @@ class Api::V1::SalesController < ApplicationController
         }
       }, status: :created
     else
-      render json: {status: "fail", error: {message: "Couldn't create sale"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de créer la vente"}}, status: :unprocessable_entity
     end
   end
 
@@ -114,7 +136,8 @@ class Api::V1::SalesController < ApplicationController
   def find_current_employee
     @current_employee = Employee.find_by(user_id: current_user.id)
     unless @current_employee
-      render json: {status: "fail", error: {message: "Employee not found"}}, status: :not_found
+      render json: {status: "fail", error: {message: "Employé introuvable"}}, status: :not_found
+      return
     end
   end
 end

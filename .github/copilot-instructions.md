@@ -33,16 +33,21 @@ Always use this consistent structure:
 render json: { status: "success", data: { resource: @resource } }, status: :ok
 
 # Failure
-render json: { status: "fail", error: { message: "Error description" } }, status: :unprocessable_entity
+render json: { status: "fail", error: { message: "Description de l'erreur" } }, status: :unprocessable_entity
 ```
+
+### Language Requirement
+- **Toutes les réponses API destinées au frontend doivent être en français**.
+- Les valeurs de `error.message`, `status.message`, et tout message utilisateur dans les réponses JSON ne doivent jamais être en anglais.
+- En cas d'erreur de validation, formuler le message principal en français et inclure les détails techniques seulement si nécessaire.
 
 **Optional error fields** (include when helpful for debugging):
 ```ruby
 # Validation errors - include model errors
-render json: { status: "fail", error: { message: "Couldn't create item", errors: @item.errors } }, status: :unprocessable_entity
+render json: { status: "fail", error: { message: "Impossible de créer l'article", errors: @item.errors } }, status: :unprocessable_entity
 
 # Business logic errors - include context object
-render json: { status: "fail", error: { message: "Not enough items in stock", stock_item: stock_item } }, status: :unprocessable_entity
+render json: { status: "fail", error: { message: "Stock insuffisant", stock_item: stock_item } }, status: :unprocessable_entity
 ```
 
 ### Controller Pattern
@@ -55,7 +60,7 @@ class Api::V1::ResourcesController < ApplicationController
   def find_resource
     @resource = Resource.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { status: "fail", error: { message: "Resource not found" } }, status: :not_found
+    render json: { status: "fail", error: { message: "Ressource introuvable" } }, status: :not_found
   end
 
   def resource_params

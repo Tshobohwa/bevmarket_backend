@@ -9,13 +9,13 @@ class ClientTest < ActiveSupport::TestCase
   test "requires name" do
     client = Client.new(phone_number: "5555555555", establishment: establishments(:bevmart))
     assert_not client.valid?
-    assert_includes client.errors[:name], "can't be blank"
+    assert_includes client.errors[:name], "Le nom est obligatoire"
   end
 
   test "requires phone_number" do
     client = Client.new(name: "Test", establishment: establishments(:bevmart))
     assert_not client.valid?
-    assert_includes client.errors[:phone_number], "can't be blank"
+    assert_includes client.errors[:phone_number], "Le numéro de téléphone est obligatoire"
   end
 
   test "belongs to establishment" do

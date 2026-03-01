@@ -12,7 +12,7 @@ class Users::SessionsController < Devise::SessionsController
 
     render json: {
       status: {
-        code: 200, message: 'Logged in successfully.',
+        code: 200, message: 'Connexion réussie.',
         data: { user: UserSerializer.new(current_user).serializable_hash[:data][:attributes], token: token }
       }
     }, status: :ok
@@ -26,12 +26,12 @@ class Users::SessionsController < Devise::SessionsController
     if current_user
       render json: {
         status: 200,
-        message: 'Logged out successfully.'
+        message: 'Déconnexion réussie.'
       }, status: :ok
     else
       render json: {
         status: 401,
-        message: "Couldn't find an active session."
+        message: "Aucune session active trouvée."
       }, status: :unauthorized
     end
   end

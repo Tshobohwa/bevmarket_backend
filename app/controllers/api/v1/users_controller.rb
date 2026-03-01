@@ -30,7 +30,7 @@ class Api::V1::UsersController < ApplicationController
     if @user.save
       render json: { status: 'success', data: {user: @user } }, status: :created
     else
-      render json: {status: 'fail', error: {message: "Couldn't create user" } }, status: :unprocessable_entity
+      render json: {status: 'fail', error: {message: "Impossible de créer l'utilisateur" } }, status: :unprocessable_entity
     end
   end
 
@@ -39,7 +39,7 @@ class Api::V1::UsersController < ApplicationController
     if @user.update(user_params)
       render json: {status: "success", data: { user: @user } }
     else
-      render json: {status: "fail", error: {message: "Couldn't update user"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de mettre à jour l'utilisateur"}}, status: :unprocessable_entity
     end
   end
 
@@ -54,7 +54,7 @@ class Api::V1::UsersController < ApplicationController
   def find_user
       @user = User.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: {status:'fail', error: {message: 'User not found'}}, status: :not_found
+    render json: {status:'fail', error: {message: 'Utilisateur introuvable'}}, status: :not_found
   end
 
   # Serialize user params

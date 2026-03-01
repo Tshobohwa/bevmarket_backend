@@ -11,12 +11,13 @@ class Users::RegistrationsController < Devise::RegistrationsController
         token = request.env['warden-jwt_auth.token']
 
       render json: {
-        status: {code: 200, message: 'Signed up successfully.'},
+        status: {code: 200, message: 'Inscription réussie.'},
         data: {current_user: UserSerializer.new(current_user).serializable_hash[:data][:attributes], token: token}
       }
     else
       render json: {
-        status: {message: "User couldn't be created successfully. #{current_user.errors.full_messages.to_sentence}"}
+        status: {message: "L'utilisateur n'a pas pu être créé."},
+        error: {errors: current_user.errors.full_messages}
       }, status: :unprocessable_entity
     end
   end

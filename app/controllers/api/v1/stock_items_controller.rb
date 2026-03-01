@@ -22,7 +22,7 @@ class Api::V1::StockItemsController < ApplicationController
     if @stock_item.save
       render json: {status: 'success', data: {stock_item: @stock_item}}, status: :created
     else
-      render json: {status: 'fail', error: {message: "Couldn't create stock item"}}, status: :unprocessable_entity
+      render json: {status: 'fail', error: {message: "Impossible de créer le stock"}}, status: :unprocessable_entity
     end
   end
 
@@ -48,7 +48,7 @@ class Api::V1::StockItemsController < ApplicationController
       if @stock_item.update({quantity: quantity, last_unit_buy_price: last_unit_buy_price, average_unit_buy_price: average_unit_buy_price})
         render json: {status: "success", data: {stock_item: @stock_item.as_json(include: :item)}}
       else
-        render json: {status: "fail", error: {message: "Couldn't update stock item"}}, status: :unprocessable_entity
+        render json: {status: "fail", error: {message: "Impossible de mettre à jour le stock"}}, status: :unprocessable_entity
       end
     # Update the sale prices
     when 'is_updating_price'
@@ -56,11 +56,11 @@ class Api::V1::StockItemsController < ApplicationController
       if  @stock_item.update({unit_sale_price: stock_item_params[:unit_sale_price], reduction_sale_price: stock_item_params[:reduction_sale_price]})
         render json: {status: "success", data: {stock_item: @stock_item.as_json(include: :item)}}
       else
-        render json: {status: "fail", error: {message: "Couldn't update stock item"}}, status: :unprocessable_entity
+        render json: {status: "fail", error: {message: "Impossible de mettre à jour le stock"}}, status: :unprocessable_entity
       end
     else
       # render unprocessable entity when no update mode provided
-      render json: {status: "fail", error: {message: "please provide update mode"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Veuillez préciser le mode de mise à jour"}}, status: :unprocessable_entity
     end
   end
 
@@ -74,7 +74,7 @@ class Api::V1::StockItemsController < ApplicationController
   def find_stock_item
     @stock_item = StockItem.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-      render json: {status: "fail", error: { message: "Couldn't find stock item" } }, status: :not_found
+      render json: {status: "fail", error: { message: "Stock introuvable" } }, status: :not_found
   end
 
   def stock_item_params
