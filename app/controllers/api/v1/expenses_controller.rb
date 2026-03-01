@@ -36,7 +36,7 @@ class Api::V1::ExpensesController < ApplicationController
     if @expense.save
       render json: {status: "success", data: {expense: @expense}}, status: :created
     else
-      render json: {status: "fail", error: {message: "Couldn't create expense"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de créer la dépense"}}, status: :unprocessable_entity
     end
   end
 
@@ -47,7 +47,7 @@ class Api::V1::ExpensesController < ApplicationController
     if @expense.update(params_to_update)
       render json: {status: "success", data: {expense: @expense} }
     else
-      render json: {status: "fail", error: {message: "Couldn't update expense"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de mettre à jour la dépense"}}, status: :unprocessable_entity
     end
   end
 
@@ -62,7 +62,7 @@ class Api::V1::ExpensesController < ApplicationController
   def find_expense
     @expense = Expense.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: {status: "fail", error: {message: "Expense with id #{params[:id]} not found"}}, status: :not_found
+    render json: {status: "fail", error: {message: "Dépense avec l'identifiant #{params[:id]} introuvable"}}, status: :not_found
   end
 
   # Permit expense request params

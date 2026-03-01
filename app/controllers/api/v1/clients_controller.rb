@@ -17,13 +17,25 @@ class Api::V1::ClientsController < ApplicationController
   def create
     @client = Client.new(client_params)
     @client.establishment_id = current_user.current_establishment_id
+
+    unless @client.establishment_id
+      render json: { status: "fail", error: { message: "Utilisateur sans établissement actif" } }, status: :unprocessable_entity
+      return
+    end
+
     if @client.save
       render json: {status: "success", data: {client: @client}}, status: :created
     else
-      render json: {status: "fail", error: {message: "Couldn't create client"}}, status: :unprocessable_entity
+      render json: {
+        status: "fail",
+        error: {
+          message: "Impossible de créer le client",
+          errors: @client.errors.full_messages
+        }
+      }, status: :unprocessable_entity
     end
   rescue ActiveRecord::RecordNotUnique
-    render json: {status: "fail", error: {message: "A client with this phone number already exists."}}
+    render json: {status: "fail", error: {message: "Un client avec ce numéro de téléphone existe déjà."}}, status: :unprocessable_entity
   end
 
   # DELETE api/v1/clients/:id
@@ -36,10 +48,16 @@ class Api::V1::ClientsController < ApplicationController
     if @client.update(client_params)
       render json: {status:"success", data: {client: @client}}
     else
-      render json: {status: "fail", error: {message: "Couldn't update client"}}, status: :unprocessable_entity
+      render json: {
+        status: "fail",
+        error: {
+          message: "Impossible de mettre à jour le client",
+          errors: @client.errors.full_messages
+        }
+      }, status: :unprocessable_entity
     end
   rescue ActiveRecord::RecordNotUnique
-    render json: {status: "fail", error: {message: "A client with this phone number already exists."}}, status: :unprocessable_entity
+    render json: {status: "fail", error: {message: "Un client avec ce numéro de téléphone existe déjà."}}, status: :unprocessable_entity
   end
 
   private
@@ -48,7 +66,7 @@ class Api::V1::ClientsController < ApplicationController
   def find_client
     @client = Client.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: {status: "fail", error:{message: "Couldn't find client with id #{params[:id]}"}}, status: :not_found
+    render json: {status: "fail", error:{message: "Client avec l'identifiant #{params[:id]} introuvable"}}, status: :not_found
   end
 
   # Permit client request params

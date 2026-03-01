@@ -23,7 +23,7 @@ class Api::V1::EmployeesController < ApplicationController
       @user.update!({ is_employed: true, current_establishment_id: current_user.current_establishment_id })
       render json: { status: "success", data: { employee: @employee.as_json(include: [:establishment, :user, { sale_point: { include: [:warehouse, :truck] } }]) } }, status: :created
     else
-      render json: { status: "fail", error: { message: "Couldn't create employee" } }, status: :unprocessable_entity
+      render json: { status: "fail", error: { message: "Impossible de créer l'employé" } }, status: :unprocessable_entity
     end
   end
 
@@ -39,7 +39,7 @@ class Api::V1::EmployeesController < ApplicationController
 
       render json: { status: "success", data: @employee.as_json(include: [:user, :sale_point, :establishment, { sale_point: { include: [:warehouse, :truck] } }]) }
     else
-      render json: { status: "fail", error: { message: "couldn't update employee" } }, status: :unprocessable_entity
+      render json: { status: "fail", error: { message: "Impossible de mettre à jour l'employé" } }, status: :unprocessable_entity
     end
   end
 
@@ -49,7 +49,7 @@ class Api::V1::EmployeesController < ApplicationController
     if @user.update(current_establishment_id: nil, is_employed: false)
       head :no_content # Returns a 204 No Content response
     else
-      render json: { error: "Failed to update user" }, status: :unprocessable_entity
+      render json: { error: "Échec de la mise à jour de l'utilisateur" }, status: :unprocessable_entity
     end
   end
 
@@ -63,7 +63,7 @@ class Api::V1::EmployeesController < ApplicationController
   def find_employee
     @employee = Employee.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { status: 'fail', error: { message: 'Employee not found' } }, status: :not_found
+    render json: { status: 'fail', error: { message: 'Employé introuvable' } }, status: :not_found
   end
 
   def user_params

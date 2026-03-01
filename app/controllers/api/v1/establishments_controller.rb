@@ -29,8 +29,8 @@ class Api::V1::EstablishmentsController < ApplicationController
         # If establishment fails to save, raise an exception to roll back the transaction
         raise ActiveRecord::Rollback
       end
-    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound => e
-      render json: { status: "fail", error: { message: e.message } }, status: :unprocessable_entity
+    rescue ActiveRecord::RecordInvalid, ActiveRecord::RecordNotFound
+      render json: { status: "fail", error: { message: "Impossible de créer l'établissement" } }, status: :unprocessable_entity
     end
   end
 
@@ -38,7 +38,7 @@ class Api::V1::EstablishmentsController < ApplicationController
     if @establishment.update(establishment_params)
       render json: {status: "success", data: {establishment: @establishment }}, status: :success
     else
-      render json: {status: "fail", error: {message: "Couldn;'t update establishment"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de mettre à jour l'établissement"}}, status: :unprocessable_entity
     end
   end
 
@@ -59,6 +59,6 @@ class Api::V1::EstablishmentsController < ApplicationController
   def find_establishment
     @establishment = Establishment.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: {status: "fail", message: {message: "Couldn't find record"}}, status: :not_found
+    render json: {status: "fail", message: {message: "Enregistrement introuvable"}}, status: :not_found
   end
 end

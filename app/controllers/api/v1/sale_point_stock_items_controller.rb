@@ -14,7 +14,7 @@ class Api::V1::SalePointStockItemsController < ApplicationController
     if @sale_point_stock_item.save
       render json: {status: "success", data: {sale_point_stock_item: @sale_point_stock_item}}, status: :created
     else
-      render json: {status: "fail", error: {message: "Couldn't create sale point stock item"}}, status: :unprocessable_entity
+      render json: {status: "fail", error: {message: "Impossible de créer l'affectation de stock au point de vente"}}, status: :unprocessable_entity
     end
   end
 
@@ -25,7 +25,7 @@ class Api::V1::SalePointStockItemsController < ApplicationController
     @sale_point = SalePoint.find_by(id: sale_point_id, establishment_id: current_user.current_establishment_id)
 
     unless @sale_point
-      render json: {status: "fail", error: {message: "Sale point not found in your establishment"}}, status: :not_found
+      render json: {status: "fail", error: {message: "Point de vente introuvable dans votre établissement"}}, status: :not_found
       return
     end
   end
