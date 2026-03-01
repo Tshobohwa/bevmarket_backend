@@ -2,8 +2,8 @@ class Api::V1::EmployeesController < ApplicationController
   before_action :find_employee, only: [:show, :update, :destroy]
 
   def index
-    if !params[:establishment_id].nil? && !params[:user_id].nil?
-      @current_employee = Employee.find_by(establishment_id: params[:establishment_id], user_id: params[:user_id])
+    if !params[:user_id].nil?
+      @current_employee = Employee.find_by(establishment_id: current_user.current_establishment_id, user_id: params[:user_id])
 
       render json: { status: "success", data: { current_employee: @current_employee.as_json(include: { sale_point: { include: [:warehouse, :truck] } }) } }
     else
