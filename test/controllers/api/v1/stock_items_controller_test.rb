@@ -73,6 +73,6 @@ class Api::V1::StockItemsControllerTest < ActionDispatch::IntegrationTest
     }, as: :json
     assert_response :unprocessable_entity
     json = JSON.parse(response.body)
-    assert_match(/update mode/i, json["error"]["message"])
+    assert_match(/mode de mise à jour/i, json["error"]["message"])
   end
 end
