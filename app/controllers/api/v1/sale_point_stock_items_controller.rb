@@ -30,6 +30,6 @@ class Api::V1::SalePointStockItemsController < ApplicationController
   end
 
   def sale_point_stock_item_params
-    params.require(:sale_point_stock_item).permit(:stock_item_id, :quantity)
+    params.require(:sale_point_stock_item).permit(:stock_item_id, :sale_point_id, :quantity)
   end
 end

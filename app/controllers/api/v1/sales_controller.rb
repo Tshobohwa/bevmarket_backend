@@ -17,6 +17,7 @@ class Api::V1::SalesController < ApplicationController
       @sales = @sales.where(created_at: current_date.beginning_of_day..current_date.end_of_day, establishment_id: current_user.current_establishment_id, sale_point_id: @current_employee["sale_point_id"]) if @current_employee["role"] == "employee"
     else
       render json: {status:"success", data: {sales: []}}
+      return
     end
 
     # Render sales with the same structure as the create action
@@ -112,7 +113,8 @@ class Api::V1::SalesController < ApplicationController
 
   def find_current_employee
     @current_employee = Employee.find_by(user_id: current_user.id)
-  rescue ActiveRecord::RecordNotFound
-    render json:{error: {message: "Employee not found"}}, status: :not_found
+    unless @current_employee
+      render json: {status: "fail", error: {message: "Employee not found"}}, status: :not_found
+    end
   end
 end
