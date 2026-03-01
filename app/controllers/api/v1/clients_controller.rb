@@ -26,11 +26,18 @@ class Api::V1::ClientsController < ApplicationController
     if @client.save
       render json: {status: "success", data: {client: @client}}, status: :created
     else
+      validation_errors = @client.errors.full_messages
+      main_message = if @client.errors[:phone_number].present?
+        "Ce numéro de téléphone existe déjà dans cet établissement"
+      else
+        "Impossible de créer le client"
+      end
+
       render json: {
         status: "fail",
         error: {
-          message: "Impossible de créer le client",
-          errors: @client.errors.full_messages
+          message: main_message,
+          errors: validation_errors
         }
       }, status: :unprocessable_entity
     end
@@ -48,11 +55,18 @@ class Api::V1::ClientsController < ApplicationController
     if @client.update(client_params)
       render json: {status:"success", data: {client: @client}}
     else
+      validation_errors = @client.errors.full_messages
+      main_message = if @client.errors[:phone_number].present?
+        "Ce numéro de téléphone existe déjà dans cet établissement"
+      else
+        "Impossible de mettre à jour le client"
+      end
+
       render json: {
         status: "fail",
         error: {
-          message: "Impossible de mettre à jour le client",
-          errors: @client.errors.full_messages
+          message: main_message,
+          errors: validation_errors
         }
       }, status: :unprocessable_entity
     end
