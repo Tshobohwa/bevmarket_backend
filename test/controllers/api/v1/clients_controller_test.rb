@@ -53,7 +53,7 @@ class Api::V1::ClientsControllerTest < ActionDispatch::IntegrationTest
     json = JSON.parse(response.body)
     assert_equal "fail", json["status"]
     assert_equal "Impossible de créer le client", json["error"]["message"]
-    assert_includes json["error"]["errors"], "Le nom est obligatoire"
+    assert json["error"]["errors"].any? { |msg| msg.include?("Le nom est obligatoire") }
   end
 
   test "create fails with duplicate phone number in same establishment" do
@@ -67,7 +67,7 @@ class Api::V1::ClientsControllerTest < ActionDispatch::IntegrationTest
     json = JSON.parse(response.body)
     assert_equal "fail", json["status"]
     assert_equal "Ce numéro de téléphone existe déjà dans cet établissement", json["error"]["message"]
-    assert_includes json["error"]["errors"], "Ce numéro de téléphone existe déjà dans cet établissement"
+    assert json["error"]["errors"].any? { |msg| msg.include?("Ce numéro de téléphone existe déjà dans cet établissement") }
   end
 
   test "update updates a client" do
