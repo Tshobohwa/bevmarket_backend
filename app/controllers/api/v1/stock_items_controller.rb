@@ -58,6 +58,34 @@ class Api::V1::StockItemsController < ApplicationController
       else
         render json: {status: "fail", error: {message: "Impossible de mettre à jour le stock"}}, status: :unprocessable_entity
       end
+    # Correct the quantity (admin only) — used when admin entered the wrong quantity
+    when 'is_correcting_quantity'
+      get_current_employee
+      return unless @current_employee
+
+      unless @current_employee.role == "admin"
+        render json: {status: "fail", error: {message: "Seul un administrateur peut corriger la quantité"}}, status: :forbidden
+        return
+      end
+
+      new_quantity = stock_item_params[:quantity]
+      if new_quantity.nil? || new_quantity < 0
+        render json: {status: "fail", error: {message: "Quantité invalide"}}, status: :unprocessable_entity
+        return
+      end
+
+      if @stock_item.update(quantity: new_quantity)
+        StockMovement.create(
+          stock_item_id: @stock_item.id,
+          quantity: new_quantity,
+          movement_type: "correction",
+          establishment_id: current_user.current_establishment_id,
+          unit_price: @stock_item.last_unit_buy_price
+        )
+        render json: {status: "success", data: {stock_item: @stock_item.as_json(include: :item)}}
+      else
+        render json: {status: "fail", error: {message: "Impossible de corriger la quantité"}}, status: :unprocessable_entity
+      end
     else
       # render unprocessable entity when no update mode provided
       render json: {status: "fail", error: {message: "Veuillez préciser le mode de mise à jour"}}, status: :unprocessable_entity
